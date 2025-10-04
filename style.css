@@ -1,0 +1,244 @@
+/* Definição das variáveis CSS para fácil manutenção */
+:root {
+  --purple-dark: #4a148c;
+  --purple-light: #a350eb;
+  --magenta-glow: #c44bc4;
+  --stem-color: #4a148c;
+  --firefly-color: #ffcc80;
+  
+  /* TAMANHO DAS FLORES (AUMENTADO) */
+  --flower-height-default: 300px; /* Alta */
+  --flower-height-medium: 260px; /* Média */
+  --flower-height-small: 220px; /* Pequena */
+  --petal-width: 55px; 
+  --petal-height: 110px; 
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end; 
+  background: radial-gradient(circle at 50% 100%, #1a0033 0%, #000 70%); 
+  overflow: hidden;
+}
+
+.garden {
+  display: flex;
+  gap: 0; 
+  width: auto; 
+  justify-content: center; 
+  align-items: flex-end;
+  animation: aparecer 2s ease-out;
+  margin-bottom: -50px; 
+}
+
+@keyframes aparecer {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.flower {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  
+  /* Apenas BLOOM (desabrochar) está aqui */
+  animation: bloom 2s ease-out; 
+  transform-origin: 50% 100%; 
+  outline: none; 
+  transition: transform 0.3s ease-in-out; 
+  
+  margin: 0; 
+}
+
+/* ---------------------------------------------------------------- */
+/* POSICIONAMENTO INICIAL E VENTO (APLICADO NO .stem) */
+/* ---------------------------------------------------------------- */
+
+/* As transformações de posicionamento e inclinação AGORA estão aqui */
+/* E o TRANSITION foi adicionado para o .flower para garantir a suavidade na interação */
+
+/* Flor Alta (Padrão) */
+.flower:not(.medium-flower):not(.small-flower) {
+    transform: translateX(-5px) rotate(-2deg); 
+    animation-delay: 0s; 
+}
+
+/* Flor Média */
+.medium-flower {
+    transform: translateX(-25px) rotate(-12deg); 
+    animation-delay: 0.2s; 
+    z-index: 0; 
+}
+
+/* Flor Pequena */
+.small-flower {
+    transform: translateX(25px) rotate(12deg); 
+    animation-delay: 0.4s; 
+    z-index: 2; 
+}
+
+/* Animação de Desabrochar */
+@keyframes bloom {
+  0% { opacity: 0; transform: scale(0.1) translateY(100px); }
+  100% { opacity: 1; } 
+}
+
+/* NOVO: Aplica a animação de vento ao caule (stem) */
+.stem {
+    /* Adiciona a animação de vento com transform-origin no .stem */
+    animation: vento 6s ease-in-out infinite alternate; 
+    transform-origin: 50% 100%; 
+
+    width: 6px; 
+    height: var(--flower-height-default); 
+    background: linear-gradient(to bottom, var(--stem-color), #2a004f, var(--stem-color)); 
+    border-radius: 5px; 
+    position: relative; z-index: 1; box-shadow: 0 0 5px rgba(171, 71, 188, 0.5); 
+}
+
+/* Delays para o Vento (no stem) */
+.flower:not(.medium-flower):not(.small-flower) .stem { animation-delay: 0.5s; }
+.medium-flower .stem { animation-delay: 0s; }
+.small-flower .stem { animation-delay: 1s; }
+
+/* Animação de Vento Sutil */
+@keyframes vento {
+    /* O vento agora é um balanço simples, o posicionamento é feito no .flower */
+  0%, 100% { transform: rotate(-0.5deg); }
+  50% { transform: rotate(0.5deg); }
+}
+
+/* ---------------------------------------------------------------- */
+/* INTERAÇÃO HOVER/ACTIVE (NO .flower) - VAI SOBREPOR O TRANSFORM */
+/* ---------------------------------------------------------------- */
+
+/* Hover Flor Alta: Se move para a ESQUERDA e um pouco para CIMA */
+.flower:not(.medium-flower):not(.small-flower):hover,
+.flower:not(.medium-flower):not(.small-flower):focus,
+.flower:not(.medium-flower):not(.small-flower):active {
+    /* O transform agora é uma combinação do posicionamento inicial + o efeito de interação */
+    transform: translateX(-10px) rotate(-5deg) scale(1.03); 
+}
+
+/* Hover Flor Média */
+.medium-flower:hover,
+.medium-flower:focus,
+.medium-flower:active {
+    transform: translateX(-30px) rotate(-15deg) scale(1.03); 
+}
+
+/* Hover Flor Pequena */
+.small-flower:hover,
+.small-flower:focus,
+.small-flower:active {
+    transform: translateX(30px) rotate(15deg) scale(1.03); 
+}
+
+
+/* CABEÇA DA FLOR AO CLICAR */
+.flower.open .petal {
+    transform: translateY(-5px) scale(1.05);
+    filter: drop-shadow(0 0 25px var(--magenta-glow)); 
+}
+
+/* CORE DA FLOR (ajustes de tamanho) */
+
+.medium-flower .stem { height: var(--flower-height-medium); }
+.small-flower .stem { height: var(--flower-height-small); }
+
+.leaf { width: 70px; height: 30px; background: linear-gradient(to right, var(--stem-color), #6a1b9a); border-radius: 0 50% 50% 0; position: absolute; filter: drop-shadow(0 0 5px #6a1b9a); }
+.leaf.left { left: -60px; top: 120px; transform: rotate(-30deg); }
+.leaf.right { right: -60px; top: 180px; transform: rotate(30deg); }
+.small-flower .leaf, .medium-flower .leaf { background: linear-gradient(to right, #7b1fa2, #9c27b0); }
+
+.petal { width: var(--petal-width); height: var(--petal-height); background: linear-gradient(to top, var(--magenta-glow), var(--purple-light)); border-radius: 60% 60% 50% 50%; position: absolute; filter: drop-shadow(0 0 15px var(--magenta-glow)); transition: transform 0.4s ease-out, filter 0.4s ease-out; }
+.small-flower .petal, .medium-flower .petal { background: linear-gradient(to top, #ff66ff, #d866ff); filter: drop-shadow(0 0 15px #ff66ff); }
+
+.center { 
+  width: 12px; height: 12px; background: radial-gradient(circle, #ffe0b2, #ffcc80); border-radius: 50%; position: relative; z-index: 3; box-shadow: 0 0 10px #ffe0b2, 0 0 20px #ffcc80; transition: filter 0.3s; 
+  top: -140px; 
+}
+.petal:nth-child(1) { top: -120px; left: -10px; transform: rotate(0deg); z-index: 2;}
+.petal:nth-child(2) { top: -120px; left: 10px; transform: rotate(0deg); z-index: 2;}
+.petal:nth-child(3) { top: -105px; left: -15px; transform: rotate(-25deg); z-index: 1;}
+.petal:nth-child(4) { top: -105px; left: 15px; transform: rotate(25deg); z-index: 1;}
+.petal:nth-child(5) { display: none; } 
+.medium-flower .center { top: -125px; } 
+.small-flower .center { top: -110px; } 
+
+/* Vagalumes e Coração (Mantidos) */
+.firefly { position: absolute; width: 3px; height: 3px; background: radial-gradient(circle, var(--firefly-color), transparent); border-radius: 50%; animation: fly 12s linear infinite, glow 2s ease-in-out infinite alternate; }
+@keyframes fly { 0% { transform: translate(0,0); } 25% { transform: translate(120px, -80px); } 50% { transform: translate(-80px, -150px); } 75% { transform: translate(-120px, 80px); } 100% { transform: translate(0,0); } }
+@keyframes glow { from { opacity: 0.5; box-shadow: 0 0 3px var(--firefly-color); } to { opacity: 1; box-shadow: 0 0 8px var(--firefly-color); } }
+
+.heart-trail { position: absolute; width: 15px; height: 15px; background: var(--magenta-glow); filter: drop-shadow(0 0 5px var(--magenta-glow)) drop-shadow(0 0 10px #ff66ff); pointer-events: none; animation: fadeout 1.5s forwards; opacity: 0; z-index: 9999; }
+.heart-trail:before, .heart-trail:after { content: ""; position: absolute; width: 100%; height: 100%; background: inherit; border-radius: 50% 50% 0 0; }
+.heart-trail:before { left: -50%; transform: rotate(-45deg); transform-origin: 100% 100%; }
+.heart-trail:after { top: -50%; transform: rotate(45deg); transform-origin: 0% 100%; }
+@keyframes fadeout { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.3) translateY(-30px); } }
+
+/* ---------------------------------------------------------------- */
+/* RESPONSIVIDADE (MOBILE) - CORREÇÃO DE CENTRALIZAÇÃO FINAL */
+/* ---------------------------------------------------------------- */
+@media (max-width: 768px) {
+  
+  /* CRUCIAL: Força a centralização vertical no body para o mobile */
+  body {
+    align-items: center; 
+    /* OPCIONAL: Usa 100% da altura da viewport para melhor compatibilidade mobile */
+    min-height: 100dvh; 
+  }
+  
+  .garden { 
+    justify-content: center; 
+    /* Remove qualquer margem que possa empurrar para a borda */
+    margin-bottom: 0; 
+  }
+  
+  /* FLORES MOBILE: Tamanhos adaptados */
+
+  /* Flor Alta */
+  .stem { height: 140px; width: 5px;}
+  .center { top: -100px; width: 10px; height: 10px; } 
+
+  /* Flor Média */
+  .medium-flower .stem { height: 120px; }
+  .medium-flower .center { top: -90px; } 
+
+  /* Flor Pequena */
+  .small-flower .stem { height: 100px; }
+  .small-flower .center { top: -80px; } 
+
+  /* Posicionamento e Vento no Mobile */
+  .flower:not(.medium-flower):not(.small-flower) { transform: translateX(-3px) rotate(-2deg); }
+  .medium-flower { transform: translateX(-15px) rotate(-10deg); }
+  .small-flower { transform: translateX(15px) rotate(10deg); }
+  
+  .flower:not(.medium-flower):not(.small-flower) .stem { animation-delay: 0.5s; }
+  .medium-flower .stem { animation-delay: 0s; }
+  .small-flower .stem { animation-delay: 1s; }
+
+  /* Hover/Active Mobile */
+  .flower:not(.medium-flower):not(.small-flower):hover,
+  .flower:not(.medium-flower):not(.small-flower):focus,
+  .flower:not(.medium-flower):not(.small-flower):active {
+      transform: translateX(-5px) rotate(-4deg) scale(1.03); 
+  }
+  .medium-flower:hover, .medium-flower:focus, .medium-flower:active {
+      transform: translateX(-18px) rotate(-12deg) scale(1.03); 
+  }
+  .small-flower:hover, .small-flower:focus, .small-flower:active {
+      transform: translateX(18px) rotate(12deg) scale(1.03); 
+  }
+
+
+  /* Ajustes de pétalas e folhas */
+  .petal { width: 40px; height: 80px; } 
+  .leaf.left { left: -45px; top: 90px; }
+  .leaf.right { right: -45px; top: 130px; }
+}
